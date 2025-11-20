@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         PokedexDataStore.init(this)
         setContent {
             PokédexTheme {
-                PokedexLayout()
+                PokedexAppLayout()
             }
         }
     }
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
- fun PokedexLayout(modifier: Modifier = Modifier) {
+ fun PokedexAppLayout(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
     val pokedex: JSONArray = remember {
@@ -68,12 +68,12 @@ class MainActivity : ComponentActivity() {
 
 @Preview(showBackground = true, locale = "de")
 @Composable
-fun PokedexLayoutPreview() {
+fun PokedexAppLayoutPreview() {
     PokedexDataStore.init(LocalContext.current)
     Column {
         if (BuildConfig.DEBUG) Text("Version 1.0. Debug Build. Do not distribute.\n©2025 Justin Necke. All rights reserved.")
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            PokedexLayout(
+            PokedexAppLayout(
                 modifier = Modifier
                     .padding(innerPadding)
             )
