@@ -80,13 +80,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PokedexAppLayoutPreview() {
     PokedexDataStore.init(LocalContext.current)
-    Column {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            PokedexAppLayout(
-                modifier = Modifier
-                    .padding(innerPadding)
-            )
-        }
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        PokedexAppLayout(
+            modifier = Modifier
+                .padding(innerPadding)
+        )
     }
 }
 
