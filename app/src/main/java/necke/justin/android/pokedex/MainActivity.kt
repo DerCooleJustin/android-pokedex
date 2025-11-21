@@ -6,15 +6,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
 
@@ -37,7 +39,7 @@ class MainActivity : ComponentActivity() {
         PokedexDataStore.init(this)
         setContent {
             PokédexTheme {
-                PokedexAppLayout()
+                PokedexAppLayoutPreview()
             }
         }
     }
@@ -47,7 +49,6 @@ class MainActivity : ComponentActivity() {
 @Composable
  fun PokedexAppLayout(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-
     val pokedex: JSONArray = remember {
         JSONArray(
             context.resources
@@ -59,9 +60,18 @@ class MainActivity : ComponentActivity() {
         pokedex.getInt(i)
     }
 
-    LazyColumn (modifier) {
-        items(mons) {mon ->
-            PokemonRow(mon)
+    Column(modifier) {
+        if (BuildConfig.DEBUG) Text("Version 1.0. Debug Build. Do not distribute.\n©2025 Justin Necke. All rights reserved.")
+
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(140.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items (mons) { mon ->
+                PokemonRow(mon)
+            }
         }
     }
 }
@@ -71,7 +81,6 @@ class MainActivity : ComponentActivity() {
 fun PokedexAppLayoutPreview() {
     PokedexDataStore.init(LocalContext.current)
     Column {
-        if (BuildConfig.DEBUG) Text("Version 1.0. Debug Build. Do not distribute.\n©2025 Justin Necke. All rights reserved.")
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             PokedexAppLayout(
                 modifier = Modifier
@@ -94,7 +103,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
     val pokeName = stringResource(if (stringID != 0) stringID else R.string.poke_000)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.padding(end = 20.dp)
     ){
         Image(
             painterResource(R.drawable.mon_state),
