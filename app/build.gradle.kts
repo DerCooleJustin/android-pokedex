@@ -33,6 +33,11 @@ android {
                 "proguard-rules.pro"
             )
         }
+        debug {
+            manifestPlaceholders["appName"] = "Pokédex Debug"
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
