@@ -10,6 +10,15 @@ android {
         version = release(36)
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = File("REMOVED")
+            storePassword="REMOVED"
+            keyAlias="REMOVED"
+            keyPassword="REMOVED"
+        }
+    }
+
     buildFeatures{
         buildConfig = true
     }
@@ -19,7 +28,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0-debug"
+        versionName = "beta 0.6.5 (list view)"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,11 +41,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
+            manifestPlaceholders["appName"] = "Pokédex"
         }
         debug {
             manifestPlaceholders["appName"] = "Pokédex Debug"
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            versionNameSuffix = " (debug)"
         }
     }
     compileOptions {
