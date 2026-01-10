@@ -5,23 +5,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -47,7 +55,7 @@ class MainActivity : ComponentActivity() {
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
- fun PokedexAppLayout(modifier: Modifier = Modifier) {
+fun PokedexAppLayout(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val pokedex: JSONArray = remember {
         JSONArray(
@@ -63,9 +71,7 @@ class MainActivity : ComponentActivity() {
     Column(modifier) {
         if (BuildConfig.DEBUG) Text("Version 1.0. Debug Build. Do not distribute.\n©2025 Justin Necke. All rights reserved.")
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(140.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -91,6 +97,19 @@ fun PokedexAppLayoutPreview() {
 @SuppressLint("DiscouragedApi")
 @Composable
 fun PokemonRow(monNationalNumber: Int = 230) {
+    //region TV/Controller/Keyboard controls
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.05f else 1f,
+        animationSpec = tween(
+            durationMillis = 150,
+            easing = FastOutSlowInEasing
+        ),
+        label = "focusScale"
+    )
+    //endregion
+
     val resources = LocalResources.current
     val context = LocalContext.current
 
@@ -101,7 +120,18 @@ fun PokemonRow(monNationalNumber: Int = 230) {
     val pokeName = stringResource(if (stringID != 0) stringID else R.string.poke_000)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(end = 20.dp)
+
+        modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp)
+            .fillMaxWidth()
+
+            //region TV/Controller/Keyboard Controls
+            .graphicsLayer{
+                scaleX = scale
+                scaleY = scale
+            }
+            .focusable(interactionSource = interactionSource)
+            //endregion
     ){
         Image(
             painterResource(R.drawable.mon_state),
