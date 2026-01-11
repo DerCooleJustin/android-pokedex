@@ -2,6 +2,7 @@ package necke.justin.android.pokedex
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -130,6 +131,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         catch (e: Exception) {
             try {
                 pokeData.getJSONObject("names").get("en")
+                Log.w("pokeJSON$monNationalNumber", "National name not found. Locale: $locale")
             } catch (e2: Exception) {
                 error("""
                     Regional and english names for mon not found.
