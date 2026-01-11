@@ -42,7 +42,7 @@ import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
 import org.json.JSONObject
 
-
+lateinit var typeData: JSONObject
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +61,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PokedexAppLayout(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+
+    typeData = remember {
+        JSONObject(context.assets.open("typeData.json")
+            .bufferedReader().use { it.readText() }
+        )
+    }
+
     val pokedex: JSONArray = remember {
         JSONArray(
             context.resources
@@ -141,8 +148,14 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             }
         }
     }
-    val type1 = remember {pokeData.getString("type1")}
-    val type2 = remember { pokeData.get("type2") }
+    val type1 = remember {
+        typeData.getJSONObject(pokeData.getString("type1")).get(locale)
+    }
+    val type2 = remember {
+        if (!pokeData.isNull("type2"))
+            typeData.getJSONObject(pokeData.getString("type2")).get(locale)
+            else null
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -167,6 +180,6 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                 .width(with(LocalDensity.current) { 56.toDp() })
         )
         Image(painterResource, null)
-        Text("$name ($type1, $type2)")
+        Text("$name ($type1" + (if (type2 != null) ", $type2" else "") + ")")
     }
 }
