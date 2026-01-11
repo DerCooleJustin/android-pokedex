@@ -133,6 +133,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                 .bufferedReader().use { it.readText() }
         )
     }
+
     val name = remember {
         try { pokeData.getJSONObject("names").get(locale) }
         catch (e: Exception) {
@@ -143,7 +144,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                 error("""
                     Regional and english names for mon not found.
                     Exception while getting regional name: ${e.printStackTrace()}
-                    Exception while getting english name: ${e.printStackTrace()}
+                    Exception while getting english name: ${e2.printStackTrace()}
                 """.trimIndent())
             }
         }
