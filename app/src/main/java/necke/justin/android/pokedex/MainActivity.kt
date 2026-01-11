@@ -34,11 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
+import org.json.JSONObject
+
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,7 +97,6 @@ fun PokedexAppLayoutPreview() {
     }
 }
 
-@SuppressLint("DiscouragedApi")
 @Composable
 fun PokemonRow(monNationalNumber: Int = 230) {
     //region TV/Controller/Keyboard controls
@@ -112,12 +114,32 @@ fun PokemonRow(monNationalNumber: Int = 230) {
 
     val resources = LocalResources.current
     val context = LocalContext.current
+    val locale = Locale.current.language
 
     val imageID = resources.getIdentifier("mon_sprite$monNationalNumber", "drawable", context.packageName)
     val painterResource = painterResource(if (imageID != 0) imageID else R.drawable.mon_sprite0)
 
-    val stringID = resources.getIdentifier("poke_$monNationalNumber", "string", context.packageName)
-    val pokeName = stringResource(if (stringID != 0) stringID else R.string.poke_000)
+    val pokeData = remember {
+        JSONObject(
+            context.assets.open("monData/$monNationalNumber.json")
+                .bufferedReader().use { it.readText() }
+        )
+    }
+    val name = remember {
+        try { pokeData.getJSONObject("names").get(locale) }
+        catch (e: Exception) {
+            try {
+                pokeData.getJSONObject("names").get("en")
+            } catch (e2: Exception) {
+                error("Regional and english name for mon not found.\n" +
+                        "Exception while pulling regional name:\n$e" +
+                        "Exception while pulling english name:\n$e2")
+            }
+        }
+    }
+    val type1 = remember {pokeData.getString("type1")}
+    val type2 = remember { pokeData.get("type2") }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
 
@@ -126,7 +148,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             .fillMaxWidth()
 
             //region TV/Controller/Keyboard Controls
-            .graphicsLayer{
+            .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
@@ -141,6 +163,6 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                 .width(with(LocalDensity.current) { 56.toDp() })
         )
         Image(painterResource, null)
-        Text(pokeName)
+        Text("$name ($type1, $type2)")
     }
 }
