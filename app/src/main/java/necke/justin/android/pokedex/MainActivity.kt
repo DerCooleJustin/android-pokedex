@@ -131,9 +131,11 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             try {
                 pokeData.getJSONObject("names").get("en")
             } catch (e2: Exception) {
-                error("Regional and english name for mon not found.\n" +
-                        "Exception while pulling regional name:\n$e" +
-                        "Exception while pulling english name:\n$e2")
+                error("""
+                    Regional and english names for mon not found.
+                    Exception while getting regional name: ${e.printStackTrace()}
+                    Exception while getting english name: ${e.printStackTrace()}
+                """.trimIndent())
             }
         }
     }
