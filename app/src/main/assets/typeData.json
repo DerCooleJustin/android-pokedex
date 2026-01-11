@@ -1,27 +1,4 @@
 {
-  "unknown": {
-    "ja-Hrkt": "？？？",
-    "ko": "???",
-    "zh-Hant": "???",
-    "fr": "???",
-    "de": "???",
-    "es": "???",
-    "it": "???",
-    "en": "???",
-    "ja": "？？？",
-    "zh-Hans": "???"
-  },
-  "shadow": {
-    "ja-Hrkt": "ダーク",
-    "ko": "다크",
-    "zh-Hant": "暗",
-    "fr": "Obscur",
-    "de": "Crypto",
-    "it": "Ombra",
-    "en": "Shadow",
-    "ja": "ダーク",
-    "zh-Hans": "暗"
-  },
   "fire": {
     "ja-Hrkt": "ほのお",
     "ko": "불꽃",
@@ -129,19 +106,6 @@
     "en": "Fairy",
     "ja": "フェアリー",
     "zh-Hans": "妖精"
-  },
-  "stellar": {
-    "ja-Hrkt": "ステラ",
-    "roomaji": " Stella",
-    "ko": " 스텔라",
-    "zh-Hant": "星晶",
-    "fr": "Stellaire",
-    "de": "Stellar",
-    "es": "Astral",
-    "it": "Astrale",
-    "en": "Stellar",
-    "ja": "ステラ",
-    "zh-Hans": "星晶"
   },
   "normal": {
     "ja-Hrkt": "ノーマル",
