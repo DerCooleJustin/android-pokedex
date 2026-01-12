@@ -80,7 +80,7 @@ fun PokedexAppLayout(modifier: Modifier = Modifier) {
     }
 
     Column(modifier) {
-        if (BuildConfig.DEBUG) Text("Version 1.0. Debug Build. Do not distribute.\n©2025 Justin Necke. All rights reserved.")
+        if (BuildConfig.DEBUG) Text("                  Debug!!")
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
