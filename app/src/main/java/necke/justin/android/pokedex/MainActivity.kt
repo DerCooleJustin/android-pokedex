@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
@@ -122,7 +121,6 @@ fun PokemonRow(monNationalNumber: Int = 230) {
     )
     //endregion
 
-    val resources = LocalResources.current
     val context = LocalContext.current
     val locale = Locale.current.language
 
