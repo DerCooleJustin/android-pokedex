@@ -38,6 +38,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
 import org.json.JSONObject
@@ -124,8 +126,6 @@ fun PokemonRow(monNationalNumber: Int = 230) {
     val context = LocalContext.current
     val locale = Locale.current.language
 
-    val imageID = resources.getIdentifier("mon_sprite$monNationalNumber", "drawable", context.packageName)
-    val painterResource = painterResource(if (imageID != 0) imageID else R.drawable.mon_sprite0)
 
     val pokeData = remember {
         JSONObject(
@@ -157,8 +157,10 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             typeData.getJSONObject(pokeData.getString("type2")).get(locale)
             else null
     }
+    val asyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.png")
 
     Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
 
         modifier = Modifier
@@ -173,14 +175,24 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             .focusable(interactionSource = interactionSource)
             //endregion
     ){
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painterResource(R.drawable.mon_state),
+                null,
+                Modifier
+                    .height(with(LocalDensity.current) { 68.toDp() })
+                    .width(with(LocalDensity.current) { 56.toDp() })
+            )
+
+            Text("$name ($type1" + (if (type2 != null) ", $type2" else "") + ")")
+        }
+
         Image(
-            painterResource(R.drawable.mon_state),
-            null,
-            Modifier
-                .height(with(LocalDensity.current) { 68.toDp() })
-                .width(with(LocalDensity.current) { 56.toDp() })
+            painter = asyncPainter,
+            contentDescription = null,
+            modifier = Modifier
+                .width(48.dp)
+                .height(48.dp)
         )
-        Image(painterResource, null)
-        Text("$name ($type1" + (if (type2 != null) ", $type2" else "") + ")")
     }
 }
