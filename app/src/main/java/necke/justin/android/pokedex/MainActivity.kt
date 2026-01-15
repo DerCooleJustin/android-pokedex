@@ -155,7 +155,7 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             typeData.getJSONObject(pokeData.getString("type2")).get(locale)
             else null
     }
-    val asyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.png")
+    val asyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
 
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
