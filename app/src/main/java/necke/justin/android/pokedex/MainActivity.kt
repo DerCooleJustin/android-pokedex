@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -155,7 +156,9 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             typeData.getJSONObject(pokeData.getString("type2")).get(locale)
             else null
     }
-    val asyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
+    val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
+    val t1AsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/typeImages/1.png")
+    val t2AsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/typeImages/2.png")
 
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -182,15 +185,36 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                     .width(with(LocalDensity.current) { 56.toDp() })
             )
 
-            Text("$name ($type1" + (if (type2 != null) ", $type2" else "") + ")")
+            Text("$name")
         }
 
-        Image(
-            painter = asyncPainter,
-            contentDescription = null,
-            modifier = Modifier
-                .width(48.dp)
-                .height(48.dp)
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                verticalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.height(48.dp)
+            ) {
+                Image(
+                    painter = t1AsyncPainter,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .heightIn(16.dp)
+                )     // fixed height
+
+                Image(
+                    painter = t2AsyncPainter,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .heightIn(16.dp)
+                )   // fixed height
+            }
+
+            Image(
+                painter = monAsyncPainter,
+                contentDescription = null,
+                modifier = Modifier
+                    .width(48.dp)
+                    .height(48.dp)
+            )
+        }
     }
 }
