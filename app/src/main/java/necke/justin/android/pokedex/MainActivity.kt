@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +52,7 @@ class MainActivity : ComponentActivity() {
         PokedexDataStore.init(this)
         setContent {
             PokédexTheme {
-                PokedexAppLayout()
+                PokedexAppLayoutPreview()
             }
         }
     }
@@ -90,6 +91,18 @@ fun PokedexAppLayout(modifier: Modifier = Modifier) {
                 PokemonRow(mon)
             }
         }
+    }
+}
+
+//TODO: WHY DOES THE APP RELY ON THIS??????
+@Composable
+fun PokedexAppLayoutPreview() {
+    PokedexDataStore.init(LocalContext.current)
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        PokedexAppLayout(
+            modifier = Modifier
+                .padding(innerPadding)
+        )
     }
 }
 
