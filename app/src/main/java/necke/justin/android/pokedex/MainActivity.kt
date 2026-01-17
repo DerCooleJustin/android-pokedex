@@ -14,6 +14,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
 import org.json.JSONObject
@@ -156,8 +159,22 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             else null
     }
     val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
-    val t1AsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/typeImages/1.png")
-    val t2AsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/typeImages/2.png")
+    val t1AsyncPainter = rememberAsyncImagePainter(
+        model = ImageRequest.Builder(LocalContext.current)
+            .data("file:///android_asset/typeImages/1.png")
+            .build()
+    )
+    val t2AsyncPainter = rememberAsyncImagePainter(
+        model = ImageRequest.Builder(LocalContext.current)
+            .data("file:///android_asset/typeImages/2.png")
+            .build()
+    )
+
+
+    /*
+        TODO: Maybe just make it text?
+     */
+
 
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,30 +207,42 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
                 verticalArrangement = Arrangement.SpaceEvenly,
-                modifier = Modifier.height(48.dp)
+                modifier = Modifier
+                    .height(48.dp)
+                    .width(72.dp)
             ) {
-                Image(
-                    painter = t1AsyncPainter,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .heightIn(16.dp)
-                )     // fixed height
+                Box(Modifier
+                    .height(16.dp)
+                    .width(72.dp)) {
+                    Image(
+                        painter = t1AsyncPainter,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .heightIn(16.dp)
+                    )     // fixed height
+                }
+                Box(Modifier
+                    .height(16.dp)
+                    .width(72.dp)) {
+                    Image(
+                        painter = t2AsyncPainter,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .heightIn(16.dp)
+                    )     // fixed height
+                }
 
-                Image(
-                    painter = t2AsyncPainter,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .heightIn(16.dp)
-                )   // fixed height
             }
 
-            Image(
-                painter = monAsyncPainter,
-                contentDescription = null,
-                modifier = Modifier
-                    .width(48.dp)
-                    .height(48.dp)
-            )
+            Box(Modifier.size(48.dp)) {
+                Image(
+                    painter = monAsyncPainter,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .width(48.dp)
+                        .height(48.dp)
+                )
+            }
         }
     }
 }
