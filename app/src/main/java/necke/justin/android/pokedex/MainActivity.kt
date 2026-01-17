@@ -17,10 +17,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -151,12 +151,16 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         }
     }
     val type1 = remember {
-        typeData.getJSONObject(pokeData.getString("type1")).get(locale)
+        typeData.getJSONObject(pokeData.getString("type1")).getString(locale)
     }
     val type2 = remember {
         if (!pokeData.isNull("type2"))
-            typeData.getJSONObject(pokeData.getString("type2")).get(locale)
-            else null
+            typeData
+                .getJSONObject(
+                    pokeData.getString("type2")
+                )
+                .getString(locale)
+            else ""
     }
     val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
     val t1AsyncPainter = rememberAsyncImagePainter(
@@ -169,12 +173,6 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             .data("file:///android_asset/typeImages/2.png")
             .build()
     )
-
-
-    /*
-        TODO: Maybe just make it text?
-     */
-
 
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -207,32 +205,15 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
                 verticalArrangement = Arrangement.SpaceEvenly,
+                horizontalAlignment = Alignment.End,
                 modifier = Modifier
                     .height(48.dp)
-                    .width(72.dp)
             ) {
-                Box(Modifier
-                    .height(16.dp)
-                    .width(72.dp)) {
-                    Image(
-                        painter = t1AsyncPainter,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .heightIn(16.dp)
-                    )     // fixed height
-                }
-                Box(Modifier
-                    .height(16.dp)
-                    .width(72.dp)) {
-                    Image(
-                        painter = t2AsyncPainter,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .heightIn(16.dp)
-                    )     // fixed height
-                }
-
+                Text(type1)
+                Text(type2)
             }
+
+            Spacer(Modifier.width(5.dp))
 
             Box(Modifier.size(48.dp)) {
                 Image(
