@@ -23,10 +23,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,12 +37,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
+import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
-import coil.request.ImageRequest
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONArray
 import org.json.JSONObject
@@ -63,7 +65,7 @@ class MainActivity : ComponentActivity() {
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
-fun PokedexAppLayout(modifier: Modifier = Modifier) {
+fun PokedexAppLayout() {
     val context = LocalContext.current
 
     typeData = remember {
@@ -83,16 +85,12 @@ fun PokedexAppLayout(modifier: Modifier = Modifier) {
         pokedex.getInt(i)
     }
 
-    Column(modifier) {
-        if (BuildConfig.DEBUG) Text("                  Debug!!")
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items (mons) { mon ->
-                PokemonRow(mon)
-            }
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.systemBarsPadding().fillMaxSize()
+    ) {
+        items (mons) { mon ->
+            PokemonRow(mon)
         }
     }
 }
@@ -101,11 +99,8 @@ fun PokedexAppLayout(modifier: Modifier = Modifier) {
 @Composable
 fun PokedexAppLayoutPreview() {
     PokedexDataStore.init(LocalContext.current)
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        PokedexAppLayout(
-            modifier = Modifier
-                .padding(innerPadding)
-        )
+    Surface(modifier = Modifier.fillMaxSize()) {
+        PokedexAppLayout()
     }
 }
 
@@ -135,20 +130,19 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         )
     }
 
-    val name = remember {
-        try { pokeData.getJSONObject("names").get(locale) }
-        catch (e: Exception) {
+    val name: String = remember {
+        try { pokeData.getJSONObject("names").getString(locale) } catch (e: Exception) {
             try {
-                pokeData.getJSONObject("names").get("en")
+                pokeData.getJSONObject("names").getString("en")
                 Log.w("pokeJSON$monNationalNumber", "National name not found. Locale: $locale")
             } catch (e2: Exception) {
                 error("""
-                    Regional and english names for mon not found.
-                    Exception while getting regional name: ${e.printStackTrace()}
-                    Exception while getting english name: ${e2.printStackTrace()}
-                """.trimIndent())
+                        Regional and english names for mon not found.
+                        Exception while getting regional name: ${e.printStackTrace()}
+                        Exception while getting english name: ${e2.printStackTrace()}
+                    """.trimIndent())
             }
-        }
+        }.toString()
     }
     val type1 = remember {
         typeData.getJSONObject(pokeData.getString("type1")).getString(locale)
@@ -162,21 +156,14 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                 .getString(locale)
             else ""
     }
-    val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(model = "file:///android_asset/monImages/${monNationalNumber}.webp")
-    val t1AsyncPainter = rememberAsyncImagePainter(
-        model = ImageRequest.Builder(LocalContext.current)
-            .data("file:///android_asset/typeImages/1.png")
-            .build()
-    )
-    val t2AsyncPainter = rememberAsyncImagePainter(
-        model = ImageRequest.Builder(LocalContext.current)
-            .data("file:///android_asset/typeImages/2.png")
-            .build()
+    val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(
+        model = "file:///android_asset/monImages/${monNationalNumber}.webp",
+        imageLoader = ImageLoader.Builder(context).crossfade(50).build()
     )
 
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
 
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp)
@@ -190,7 +177,12 @@ fun PokemonRow(monNationalNumber: Int = 230) {
             .focusable(interactionSource = interactionSource)
             //endregion
     ){
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start,
+            modifier = Modifier.width(
+                LocalWindowInfo.current.containerDpSize.width/4)
+        ){
             Image(
                 painterResource(R.drawable.mon_state),
                 null,
@@ -199,29 +191,32 @@ fun PokemonRow(monNationalNumber: Int = 230) {
                     .width(with(LocalDensity.current) { 56.toDp() })
             )
 
-            Text("$name")
+            Text(name)
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier
+                .width(LocalWindowInfo.current.containerDpSize.width/4)
+        ) {
             Column(
                 verticalArrangement = Arrangement.SpaceEvenly,
-                horizontalAlignment = Alignment.End,
-                modifier = Modifier
-                    .height(48.dp)
+                horizontalAlignment = Alignment.End
             ) {
                 Text(type1)
-                Text(type2)
+                if (!type2.equals("")) Text(type2)
             }
 
             Spacer(Modifier.width(5.dp))
 
-            Box(Modifier.size(48.dp)) {
+            Box(Modifier.size(64.dp)) {
                 Image(
                     painter = monAsyncPainter,
                     contentDescription = null,
                     modifier = Modifier
-                        .width(48.dp)
-                        .height(48.dp)
+                        .width(64.dp)
+                        .height(64.dp)
                 )
             }
         }
