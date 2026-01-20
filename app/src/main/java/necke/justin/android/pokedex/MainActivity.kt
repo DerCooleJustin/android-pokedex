@@ -1,46 +1,35 @@
 package necke.justin.android.pokedex
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
@@ -87,7 +76,9 @@ fun PokedexAppLayout() {
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.systemBarsPadding().fillMaxSize()
+        modifier = Modifier
+            .systemBarsPadding()
+            .fillMaxSize()
     ) {
         items (mons) { mon ->
             PokemonRow(mon)
@@ -105,24 +96,13 @@ fun PokedexAppLayoutPreview() {
 }
 
 @Composable
-fun PokemonRow(monNationalNumber: Int = 230) {
-    //region TV/Controller/Keyboard controls
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (focused) 1.05f else 1f,
-        animationSpec = tween(
-            durationMillis = 150,
-            easing = FastOutSlowInEasing
-        ),
-        label = "focusScale"
-    )
-    //endregion
-
-    val context = LocalContext.current
+fun PokemonRow(monNationalNumber: Int) {
+    val context: Context = LocalContext.current
     val locale = Locale.current.language
 
+    //region Load mon Data
 
+    //Load the JSON Object of this pokemon
     val pokeData = remember {
         JSONObject(
             context.assets.open("monData/$monNationalNumber.json")
@@ -130,95 +110,101 @@ fun PokemonRow(monNationalNumber: Int = 230) {
         )
     }
 
-    val name: String = remember {
-        try { pokeData.getJSONObject("names").getString(locale) } catch (e: Exception) {
-            try {
-                pokeData.getJSONObject("names").getString("en")
-                Log.w("pokeJSON$monNationalNumber", "National name not found. Locale: $locale")
-            } catch (e2: Exception) {
-                error("""
-                        Regional and english names for mon not found.
-                        Exception while getting regional name: ${e.printStackTrace()}
-                        Exception while getting english name: ${e2.printStackTrace()}
-                    """.trimIndent())
-            }
-        }.toString()
-    }
-    val type1 = remember {
-        typeData.getJSONObject(pokeData.getString("type1")).getString(locale)
-    }
-    val type2 = remember {
-        if (!pokeData.isNull("type2"))
-            typeData
-                .getJSONObject(
-                    pokeData.getString("type2")
-                )
-                .getString(locale)
-            else ""
-    }
+    //Fetch the mons name in the users locale. If that fails, load in english. If that fails, abort with logcat error message
+    val name: String = remember { getLocalMonName(pokeData, locale, monNationalNumber) }
+
+    //Fetch the mons types, already localized
+    val types: Array<String?> = remember { getLocalMonTypes(pokeData, locale, monNationalNumber) }
+
+    //AsyncImagePainter, what do i have to say more?
     val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(
         model = "file:///android_asset/monImages/${monNationalNumber}.webp",
         imageLoader = ImageLoader.Builder(context).crossfade(50).build()
     )
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
+    //endregion Load mon Data
 
-        modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp)
-            .fillMaxWidth()
+    //region UI
 
-            //region TV/Controller/Keyboard Controls
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .focusable(interactionSource = interactionSource)
-            //endregion
-    ){
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
-            modifier = Modifier.width(
-                LocalWindowInfo.current.containerDpSize.width/4)
-        ){
-            Image(
-                painterResource(R.drawable.mon_state),
-                null,
-                Modifier
-                    .height(with(LocalDensity.current) { 68.toDp() })
-                    .width(with(LocalDensity.current) { 56.toDp() })
-            )
-
-            Text(name)
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
-            modifier = Modifier
-                .width(LocalWindowInfo.current.containerDpSize.width/4)
+    Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth())  {
+        Row (Modifier
+            .fillMaxWidth(0.75f)
+            .height(64.dp)
+            .border(2.dp, Color.White)
         ) {
+            Image(monAsyncPainter, "Image of $name", Modifier.requiredSize(64.dp))
+
             Column(
-                verticalArrangement = Arrangement.SpaceEvenly,
-                horizontalAlignment = Alignment.End
+                Modifier
+                    /*.border(1.dp, Color.Red)*/
+                    .fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                Text(type1)
-                if (!type2.equals("")) Text(type2)
-            }
+                Text(name, fontSize = 20.sp)
+                Row (
+                    Modifier
+                        .fillMaxWidth()
+                        /*.border(1.dp, Color.Green)*/,
+                    horizontalArrangement = Arrangement.SpaceEvenly
 
-            Spacer(Modifier.width(5.dp))
-
-            Box(Modifier.size(64.dp)) {
-                Image(
-                    painter = monAsyncPainter,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .width(64.dp)
-                        .height(64.dp)
-                )
+                ) {
+                    if (types[0] == null && types[1] == null) {
+                        Text("???")
+                    } else {
+                        if (types[0] != null) Text(types[0]!!)
+                        if (types[1] != null) Text(types[1]!!)
+                    }
+                }
             }
         }
     }
+
+    //endregion
+}
+
+fun getLocalMonName(monData: JSONObject, locale: String, monNumber: Int = -1): String {
+
+    if (!monData.has("names")) error("Invalid mon data for mon #$monNumber")
+
+    val names: JSONObject = monData.getJSONObject("names")
+
+    if (names.has(locale)) return names.getString(locale)
+    if (names.has("en")) return names.getString("en")
+    error("Neither regional nor english found for mon #$monNumber.")
+}
+
+fun getLocalMonTypes(monData: JSONObject, locale: String, monNumber: Int = -1): Array<String?> {
+    val types: Array<String?> = arrayOfNulls(2)
+
+    if (!monData.has("type1")) error("Invalid mon data for mon #$monNumber")
+    val type1 = monData.getString("type1")
+
+    val type2 = if (!monData.getString("type2").equals("null")) monData.getString("type2") else null
+
+    if (!typeData.has(type1) || (type2 != null && !typeData.has(type2))) error("Invalid type data for types $type1 and/or $type2")
+
+    types[0] =
+        if (typeData.getJSONObject(type1).has(locale))
+            typeData.getJSONObject(type1).getString(locale)
+        else {
+            if (typeData.getJSONObject(type1).has("en"))
+                typeData.getJSONObject(type1).getString("en")
+            else
+                error("Neither regional nor english found for type $type1")
+        }
+
+    types[1] =
+        if (type2 == null) null else {
+            if (typeData.getJSONObject(type2).has(locale))
+                typeData.getJSONObject(type2).getString(locale)
+            else {
+                if (typeData.getJSONObject(type2).has("en"))
+                    typeData.getJSONObject(type2).getString("en")
+                else
+                    error("Neither regional nor english found for type $type1")
+            }
+        }
+
+    return types
 }
