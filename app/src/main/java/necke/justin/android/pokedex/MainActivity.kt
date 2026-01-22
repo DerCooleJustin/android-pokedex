@@ -3,15 +3,16 @@ package necke.justin.android.pokedex
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,6 +135,9 @@ fun PokemonRow(monNationalNumber: Int) {
             .fillMaxWidth(0.8f)
             .height(64.dp)
             .background(colorScheme.surface, RoundedCornerShape(5.dp))
+            .clickable(enabled = true, onClick = {
+                Log.w("CLICK! CLICK! CLIIIIKKK!!!", "CLIVK HAPPENENEDDeEDD!!11!1! ON Mo N§$monNationalNumber")
+            })
             .padding(start = 10.dp, end = 10.dp)
         ) {
             Image(monAsyncPainter, "Image of $name", Modifier.requiredSize(64.dp))
@@ -141,14 +145,14 @@ fun PokemonRow(monNationalNumber: Int) {
             Column(
                 Modifier
                     /*.border(1.dp, Color.Red)*/
-                    .fillMaxHeight(),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
                 Text(name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Row (
                     Modifier
-                        .fillMaxWidth()
+                        .fillMaxWidth(0.5f)
                         /*.border(1.dp, Color.Green)*/,
                     horizontalArrangement = Arrangement.SpaceEvenly
 
