@@ -50,7 +50,9 @@ class MainActivity : ComponentActivity() {
         PokedexDataStore.init(this)
         setContent {
             PokédexTheme {
-                PokedexAppLayoutPreview()
+                Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
+                    PokedexAppLayout()
+                }
             }
         }
     }
@@ -87,15 +89,6 @@ fun PokedexAppLayout() {
         items (mons) { mon ->
             PokemonRow(mon)
         }
-    }
-}
-
-//TODO: WHY DOES THE APP RELY ON THIS??????
-@Composable
-fun PokedexAppLayoutPreview() {
-    PokedexDataStore.init(LocalContext.current)
-    Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
-        PokedexAppLayout()
     }
 }
 
