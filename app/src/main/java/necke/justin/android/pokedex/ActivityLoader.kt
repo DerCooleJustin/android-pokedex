@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import necke.justin.android.pokedex.ui.DexOverview
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONObject
@@ -19,10 +23,15 @@ class ActivityLoader : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         PokedexDataStore.init(this)
+
         setContent {
+            val navController: NavHostController = rememberNavController()
             PokédexTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
-                    DexOverview()
+
+                    NavHost(navController, startDestination = "dexOverview") {
+                        composable("dexOverview") { DexOverview() }
+                    }
                 }
             }
         }
