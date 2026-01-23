@@ -10,7 +10,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Pokédex">
         <activity
-            android:name=".MainActivity"
+            android:name=".ActivityLoader"
             android:exported="true"
             android:theme="@style/Theme.Pokédex">
             <intent-filter>

@@ -1,12 +1,8 @@
-package necke.justin.android.pokedex
+package necke.justin.android.pokedex.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Bundle
 import android.util.Log
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -37,30 +32,14 @@ import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
-import necke.justin.android.pokedex.ui.theme.PokédexTheme
+import necke.justin.android.pokedex.R
+import necke.justin.android.pokedex.typeData
 import org.json.JSONArray
 import org.json.JSONObject
 
-lateinit var typeData: JSONObject
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        PokedexDataStore.init(this)
-        setContent {
-            PokédexTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
-                    PokedexAppLayout()
-                }
-            }
-        }
-    }
-}
-
 @SuppressLint("LocalContextResourcesRead")
 @Composable
-fun PokedexAppLayout() {
+fun DexOverview() {
     val context = LocalContext.current
 
     typeData = remember {
@@ -146,7 +125,7 @@ fun PokemonRow(monNationalNumber: Int) {
                 Row (
                     Modifier
                         .fillMaxWidth(0.5f)
-                        /*.border(1.dp, Color.Green)*/,
+                    /*.border(1.dp, Color.Green)*/,
                     horizontalArrangement = Arrangement.SpaceEvenly
 
                 ) {
