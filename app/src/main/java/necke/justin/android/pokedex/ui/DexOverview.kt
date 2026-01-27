@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
+import necke.justin.android.pokedex.Common
 import necke.justin.android.pokedex.R
 import necke.justin.android.pokedex.typeData
 import org.json.JSONArray
@@ -79,18 +80,13 @@ fun PokemonRow(monNationalNumber: Int) {
     //region Load mon Data
 
     //Load the JSON Object of this pokemon
-    val pokeData = remember {
-        JSONObject(
-            context.assets.open("monData/$monNationalNumber.json")
-                .bufferedReader().use { it.readText() }
-        )
-    }
+    val pokeData = remember { JSONObject(Common.getRawAsset("monData/$monNationalNumber.json", context))}
 
     //Fetch the mons name in the users locale. If that fails, load in english. If that fails, abort with logcat error message
-    val name: String = remember { getLocalMonName(pokeData, locale, monNationalNumber) }
+    val name: String = remember { Common.getLocalMonName(pokeData, locale, monNationalNumber) }
 
     //Fetch the mons types, already localized
-    val types: Array<String?> = remember { getLocalMonTypes(pokeData, locale, monNationalNumber) }
+    val types: Array<String?> = remember { Common.getLocalMonTypes(pokeData, locale, monNationalNumber) }
 
     //AsyncImagePainter, what do i have to say more?
     val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(
@@ -141,50 +137,4 @@ fun PokemonRow(monNationalNumber: Int) {
     }
 
     //endregion
-}
-
-fun getLocalMonName(monData: JSONObject, locale: String, monNumber: Int = -1): String {
-
-    if (!monData.has("names")) error("Invalid mon data for mon #$monNumber")
-
-    val names: JSONObject = monData.getJSONObject("names")
-
-    if (names.has(locale)) return names.getString(locale)
-    if (names.has("en")) return names.getString("en")
-    error("Neither regional nor english found for mon #$monNumber.")
-}
-
-fun getLocalMonTypes(monData: JSONObject, locale: String, monNumber: Int = -1): Array<String?> {
-    val types: Array<String?> = arrayOfNulls(2)
-
-    if (!monData.has("type1")) error("Invalid mon data for mon #$monNumber")
-    val type1 = monData.getString("type1")
-
-    val type2 = if (!monData.getString("type2").equals("null")) monData.getString("type2") else null
-
-    if (!typeData.has(type1) || (type2 != null && !typeData.has(type2))) error("Invalid type data for types $type1 and/or $type2")
-
-    types[0] =
-        if (typeData.getJSONObject(type1).has(locale))
-            typeData.getJSONObject(type1).getString(locale)
-        else {
-            if (typeData.getJSONObject(type1).has("en"))
-                typeData.getJSONObject(type1).getString("en")
-            else
-                error("Neither regional nor english found for type $type1")
-        }
-
-    types[1] =
-        if (type2 == null) null else {
-            if (typeData.getJSONObject(type2).has(locale))
-                typeData.getJSONObject(type2).getString(locale)
-            else {
-                if (typeData.getJSONObject(type2).has("en"))
-                    typeData.getJSONObject(type2).getString("en")
-                else
-                    error("Neither regional nor english found for type $type1")
-            }
-        }
-
-    return types
 }
