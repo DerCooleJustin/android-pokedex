@@ -1,0 +1,5 @@
+{
+  "1": "Ruby/Sapphire/Emerald",
+  "2": "FireRed/LeafGreen",
+  "_comment": "FR/LG dex is actually the same as RGY, but this app doesn't know that so i just copied RBYs dex here as 2.json."
+}
