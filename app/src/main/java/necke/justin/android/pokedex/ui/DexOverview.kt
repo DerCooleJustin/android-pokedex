@@ -2,7 +2,6 @@ package necke.justin.android.pokedex.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,18 +28,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import necke.justin.android.pokedex.Common
-import necke.justin.android.pokedex.R
 import necke.justin.android.pokedex.typeData
 import org.json.JSONArray
 import org.json.JSONObject
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
-fun DexOverview() {
+fun DexOverview(navController: NavController) {
     val context = LocalContext.current
 
     typeData = remember {
@@ -50,11 +49,7 @@ fun DexOverview() {
     }
 
     val pokedex: JSONArray = remember {
-        JSONArray(
-            context.resources
-                .openRawResource(R.raw.pokedex_green)
-                .bufferedReader().readText()
-        )
+        Common.getDexEntries(9,4,context)
     }
     val mons: List<Int> = List(pokedex.length()) {i ->
         pokedex.getInt(i)
@@ -67,13 +62,13 @@ fun DexOverview() {
             .fillMaxSize()
     ) {
         items (mons) { mon ->
-            PokemonRow(mon)
+            PokemonRow(mon, navController)
         }
     }
 }
 
 @Composable
-fun PokemonRow(monNationalNumber: Int) {
+fun PokemonRow(monNationalNumber: Int, navController: NavController) {
     val context: Context = LocalContext.current
     val locale = Locale.current.language
 
@@ -104,7 +99,7 @@ fun PokemonRow(monNationalNumber: Int) {
             .height(64.dp)
             .background(colorScheme.surface, RoundedCornerShape(5.dp))
             .clickable(enabled = true, onClick = {
-                Log.w("CLICK! CLICK! CLIIIIKKK!!!", "CLIVK HAPPENENEDDeEDD!!11!1! ON Mo N§$monNationalNumber")
+                navController.navigate("details/$monNationalNumber")
             })
             .padding(start = 10.dp, end = 10.dp)
         ) {

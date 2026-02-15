@@ -9,9 +9,12 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import necke.justin.android.pokedex.ui.DetailView
 import necke.justin.android.pokedex.ui.DexOverview
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONObject
@@ -30,7 +33,12 @@ class ActivityLoader : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
 
                     NavHost(navController, startDestination = "dexOverview") {
-                        composable("dexOverview") { DexOverview() }
+                        composable("dexOverview") { DexOverview(navController) }
+                        composable(
+                            route = "details/{id}",
+                            arguments = listOf(navArgument("id") { type = NavType.IntType })
+                        ) { DetailView(it.arguments!!.getInt("id")) }
+
                     }
                 }
             }
