@@ -1,6 +1,7 @@
 package necke.justin.android.pokedex
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 
 object Common{
@@ -52,5 +53,9 @@ object Common{
 
     fun getRawAsset(fileName: String, context: Context): String {
         return context.assets.open(fileName).bufferedReader().use { it.readText() }
+    }
+
+    fun getDexEntries(gen: Int, gameNumber: Int, context: Context): JSONArray {
+        return JSONArray(getRawAsset("dexs/${gen}/${gameNumber}.json", context))
     }
 }
