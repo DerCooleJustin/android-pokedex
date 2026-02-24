@@ -1,0 +1,53 @@
+{
+  "1": [
+    {"name": "Red/Blue/Yellow","dex": "kanto_rby_frlg"}
+  ],
+
+  "2": [
+    { "name": "Gold/Silver/Crystal", "dex": "johto_gsc" }
+  ],
+
+  "3": [
+    {"name": "Ruby/Sapphire/Emerald", "dex": "hoenn_rse"},
+    {"name": "FireRed/LeafGreen", "dex": "kanto_rby_frlg"}
+  ],
+
+  "4": [
+    {"name": "Diamond/Pearl", "dex": "sinnoh_dp_bdsp"},
+    {"name": "Platin", "dex": "sinnoh_p"},
+    {"name": "HeartGold/SoulSilver", "dex": "johto_hgss"}
+  ],
+
+  "5": [
+    {"name": "Black/White", "dex": "unova_bw"},
+    {"name": "Black 2/White 2", "dex": "unova_b2w2"}
+  ],
+
+  "6": [
+    {"name": "X/Y Central", "dex": "kalos_central"},
+    {"name": "X/Y Coastal", "dex": "kalos_coastal"},
+    {"name": "X/Y Mountain", "dex": "kalos_mountain"},
+    {"name": "Omega Ruby/Alpha Sapphire", "dex": "hoenn_oras"}
+  ],
+
+  "7":[
+    {"name": "Sun/Moon", "dex": "alola_sm"},
+    {"name": "Ultrasun/Ultramoon", "dex": "alola_usum"},
+    {"name": "Let's Go Pikachu/Let's Go Eeevee", "dex": "kanto_lgpe"}
+  ],
+
+  "8": [
+    {"name": "Sword/Shield Galar","dex": "galar"},
+    {"name": "Sword/Shield Crown Tundra","dex": "crown-tundra"},
+    {"name": "Sword/Shield Isle of Armor","dex": "isle-of-armor"},
+    {"name": "Brilliant Diamon/Shining Pearl","dex": "sinnoh_dp_bdsp"},
+    {"name": "Legends: Arceus", "dex": "hisui"}
+  ],
+
+  "9": [
+    {"name": "Scarlet/Violet","dex": "paldea"},
+    {"name": "Legends: Z-A - Lumiose City","dex": "lumiose"},
+    {"name": "Legends: Z-A - Hyperspace","dex": "hyperspace"},
+    {"name": "Legends: Z-A - Mega (MISSING)","dex": "mega"}
+  ]
+}
