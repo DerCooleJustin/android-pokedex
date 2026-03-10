@@ -56,6 +56,11 @@ object Common{
     }
 
     fun getDexEntries(gen: Int, gameNumber: Int, context: Context): JSONArray {
-        return JSONArray(getRawAsset("dexs/${gen}/${gameNumber}.json", context))
+        //return JSONArray(getRawAsset("dexs/${gen}/${gameNumber}.json", context))
+        val genList = JSONObject(getRawAsset("dexs/dexs.json", context))
+        val dexList = genList.getJSONArray(gen.toString())
+        val dex = dexList.getJSONObject(gameNumber)
+        val dexFileName = dex.getString("dex")
+        return JSONArray(getRawAsset("dexs/${dexFileName}.json", context))
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,30 +40,34 @@ import org.json.JSONObject
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
-fun DexOverview(navController: NavController) {
+fun DexOverview(navController: NavController, gen: Int, game: Int) {
     val context = LocalContext.current
 
     typeData = remember {
-        JSONObject(context.assets.open("typeData.json")
-            .bufferedReader().use { it.readText() }
-        )
+        JSONObject(Common.getRawAsset("typeData.json", context))
     }
 
     val pokedex: JSONArray = remember {
-        Common.getDexEntries(9,4,context)
+        Common.getDexEntries(gen,game,context)
     }
     val mons: List<Int> = List(pokedex.length()) {i ->
         pokedex.getInt(i)
     }
 
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .systemBarsPadding()
-            .fillMaxSize()
-    ) {
-        items (mons) { mon ->
-            PokemonRow(mon, navController)
+    Column{
+        Button(onClick = {navController.navigate("chooseDex")}) {
+            Text("Choose dex...")
+        }
+
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .systemBarsPadding()
+                .fillMaxSize()
+        ) {
+            items (mons) { mon ->
+                PokemonRow(mon, navController)
+            }
         }
     }
 }
