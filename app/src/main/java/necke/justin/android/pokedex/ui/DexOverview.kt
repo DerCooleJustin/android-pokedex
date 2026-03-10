@@ -2,10 +2,12 @@ package necke.justin.android.pokedex.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,14 +19,21 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
@@ -34,9 +43,11 @@ import coil.ImageLoader
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import necke.justin.android.pokedex.Common
+import necke.justin.android.pokedex.R
 import necke.justin.android.pokedex.typeData
 import org.json.JSONArray
 import org.json.JSONObject
+
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
@@ -54,11 +65,7 @@ fun DexOverview(navController: NavController, gen: Int, game: Int) {
         pokedex.getInt(i)
     }
 
-    Column{
-        Button(onClick = {navController.navigate("chooseDex")}) {
-            Text("Choose dex...")
-        }
-
+    Box{
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
@@ -68,6 +75,13 @@ fun DexOverview(navController: NavController, gen: Int, game: Int) {
             items (mons) { mon ->
                 PokemonRow(mon, navController)
             }
+        }
+
+        Box(
+            modifier = Modifier.padding(top = 20.dp, end = 20.dp).fillMaxWidth(),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            SettingsMenu()
         }
     }
 }
@@ -137,4 +151,37 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
     }
 
     //endregion
+}
+
+@Composable fun SettingsMenu(){
+    var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    Box{
+        IconButton({expanded = !expanded}) {
+            Icon(
+                painterResource(R.drawable.ic_settings),
+                "Settings"
+            )
+        }
+
+        DropdownMenu(expanded, {expanded = false}) {
+            DropdownMenuItem(
+                text = { Text("Choose a Pokedex") },
+                onClick = {
+                    Toast
+                        .makeText(context, "There's nothing here yet", Toast.LENGTH_SHORT)
+                        .show()
+                    expanded = false
+                })
+            DropdownMenuItem(
+                text = { Text("Other settings") },
+                onClick = {
+                    Toast
+                        .makeText(context, "There's nothing here yet", Toast.LENGTH_SHORT)
+                        .show()
+                    expanded = false
+                })
+        }
+    }
 }
