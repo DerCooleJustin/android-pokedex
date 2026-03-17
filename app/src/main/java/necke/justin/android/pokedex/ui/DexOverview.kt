@@ -155,6 +155,8 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
 
 @Composable fun SettingsMenu(){
     var expanded by remember { mutableStateOf(false) }
+    var showingDexChooser by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
 
     Box{
@@ -169,9 +171,7 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
             DropdownMenuItem(
                 text = { Text("Choose a Pokedex") },
                 onClick = {
-                    Toast
-                        .makeText(context, "There's nothing here yet", Toast.LENGTH_SHORT)
-                        .show()
+                    showingDexChooser = true
                     expanded = false
                 })
             DropdownMenuItem(
@@ -183,5 +183,10 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
                     expanded = false
                 })
         }
+
+        if (showingDexChooser) DexChooseMenu(
+            {showingDexChooser = false},
+            {/* TODO: Update game and gen */ showingDexChooser = false}
+        )
     }
 }

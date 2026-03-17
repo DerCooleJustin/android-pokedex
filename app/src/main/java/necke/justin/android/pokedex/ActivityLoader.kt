@@ -2,7 +2,6 @@ package necke.justin.android.pokedex
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import necke.justin.android.pokedex.ui.DetailView
-import necke.justin.android.pokedex.ui.DexChooser
 import necke.justin.android.pokedex.ui.DexOverview
 import necke.justin.android.pokedex.ui.theme.PokédexTheme
 import org.json.JSONObject
@@ -41,15 +39,12 @@ class ActivityLoader : ComponentActivity() {
                     Box(Modifier.systemBarsPadding()) {
                         NavHost(navController, startDestination = "dexOverview") {
                             composable("dexOverview") { DexOverview(navController, gen, dex) }
+
                             composable(
                                 route = "details/{id}",
                                 arguments = listOf(navArgument("id") { type = NavType.IntType })
-                            ) { DetailView(it.arguments!!.getInt("id")) }
-                            composable("chooseDex") {
-                                DexChooser(
-                                    LocalActivity.current as ActivityLoader,
-                                    navController
-                                )
+                            ) {
+                                DetailView(it.arguments!!.getInt("id"))
                             }
                         }
                     }
