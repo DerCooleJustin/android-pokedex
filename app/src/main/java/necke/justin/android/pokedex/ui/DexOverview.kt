@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,16 +52,16 @@ import org.json.JSONObject
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
-fun DexOverview(navController: NavController, gen: Int, game: Int) {
+fun DexOverview(navController: NavController) {
+    var gen by remember { mutableIntStateOf(1) }
+    var game by remember {mutableIntStateOf(0)}
+
     val context = LocalContext.current
 
-    typeData = remember {
-        JSONObject(Common.getRawAsset("typeData.json", context))
-    }
+    typeData =  JSONObject(Common.getRawAsset("typeData.json", context))
 
-    val pokedex: JSONArray = remember {
-        Common.getDexEntries(gen,game,context)
-    }
+    val pokedex: JSONArray = Common.getDexEntries(gen,game,context)
+
     val mons: List<Int> = List(pokedex.length()) {i ->
         pokedex.getInt(i)
     }
@@ -81,7 +82,12 @@ fun DexOverview(navController: NavController, gen: Int, game: Int) {
             modifier = Modifier.padding(top = 20.dp, end = 20.dp).fillMaxWidth(),
             contentAlignment = Alignment.CenterEnd
         ) {
-            SettingsMenu()
+            SettingsMenu(
+                onPokedexChange = { newGen, newGame ->
+                    gen = newGen
+                    game = newGame
+                }
+            )
         }
     }
 }
@@ -94,13 +100,13 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
     //region Load mon Data
 
     //Load the JSON Object of this pokemon
-    val pokeData = remember { JSONObject(Common.getRawAsset("monData/$monNationalNumber.json", context))}
+    val pokeData = JSONObject(Common.getRawAsset("monData/$monNationalNumber.json", context))
 
     //Fetch the mons name in the users locale. If that fails, load in english. If that fails, abort with logcat error message
-    val name: String = remember { Common.getLocalMonName(pokeData, locale, monNationalNumber) }
+    val name: String = Common.getLocalMonName(pokeData, locale, monNationalNumber)
 
     //Fetch the mons types, already localized
-    val types: Array<String?> = remember { Common.getLocalMonTypes(pokeData, locale, monNationalNumber) }
+    val types: Array<String?> =  Common.getLocalMonTypes(pokeData, locale, monNationalNumber)
 
     //AsyncImagePainter, what do i have to say more?
     val monAsyncPainter: AsyncImagePainter = rememberAsyncImagePainter(
@@ -153,7 +159,7 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
     //endregion
 }
 
-@Composable fun SettingsMenu(){
+@Composable fun SettingsMenu(onPokedexChange: (Int, Int) -> Unit){
     var expanded by remember { mutableStateOf(false) }
     var showingDexChooser by remember { mutableStateOf(false) }
 
@@ -186,7 +192,10 @@ fun PokemonRow(monNationalNumber: Int, navController: NavController) {
 
         if (showingDexChooser) DexChooseMenu(
             {showingDexChooser = false},
-            {/* TODO: Update game and gen */ showingDexChooser = false}
+            { gen, dex ->
+                onPokedexChange(gen, dex)
+                showingDexChooser = false
+            }
         )
     }
 }

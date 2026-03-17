@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Divider
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +23,7 @@ import necke.justin.android.pokedex.Common
 import org.json.JSONObject
 
 @Composable
-fun DexChooseMenu(onDismissRequest: () -> Unit, onGameSelect: () -> Unit) {
+fun DexChooseMenu(onDismissRequest: () -> Unit, onGameSelect: (Int, Int) -> Unit) {
     val context = LocalContext.current
 
     // Load JSON once
@@ -28,17 +31,19 @@ fun DexChooseMenu(onDismissRequest: () -> Unit, onGameSelect: () -> Unit) {
         JSONObject(Common.getRawAsset("dexs/dexs.json", context))
     }
 
+    val scrollState = rememberScrollState()
+
     Dialog(onDismissRequest) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
                 .fillMaxHeight(0.5f)
+                .verticalScroll(scrollState)
         ) {
             Box(Modifier.fillMaxSize(), Alignment.Center) {
                 Column{
                     for (i in 1..genList.length()) {
-
                         val dexList = genList.getJSONArray(i.toString())
 
                         for (j in 0 until dexList.length()) {
@@ -46,52 +51,22 @@ fun DexChooseMenu(onDismissRequest: () -> Unit, onGameSelect: () -> Unit) {
 
                             DexChooseMenuItem(
                                 dexName = dex.getString("name"),
-                                gen = i,
-                                dex = j,
                                 //activityLoader = activityLoader,
-                                onClick = onGameSelect
+                                onClick = { onGameSelect(i, j) }
                             )
                         }
+
+                        Divider()
                     }
                 }
             }
         }
     }
-
-    /*Button(onClick = { isDropDownOpen = true }) {
-        androidx.compose.material.Text("Choose Dex")
-    }
-
-    androidx.compose.material.DropdownMenu(
-        expanded = isDropDownOpen,
-        onDismissRequest = { isDropDownOpen = false }
-    ) {
-
-        for (i in 1..genList.length()) {
-
-            val dexList = genList.getJSONArray(i.toString())
-
-            for (j in 0 until dexList.length()) {
-                val dex = dexList.getJSONObject(j)
-
-                DexChooseMenuItem(
-                    dexName = dex.getString("name"),
-                    gen = i,
-                    dex = j,
-                    //activityLoader = activityLoader,
-                    onClick = { isDropDownOpen = false }
-                )
-            }
-        }
-    }*/
 }
 
 @Composable
 fun DexChooseMenuItem(
     dexName: String,
-    gen: Int,
-    dex: Int,
-    //activityLoader: ActivityLoader,
     onClick: () -> Unit
 ) {
     Text(text = dexName, modifier = Modifier.clickable(enabled = true, onClick = onClick))

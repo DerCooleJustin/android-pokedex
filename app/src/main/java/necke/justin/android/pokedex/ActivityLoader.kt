@@ -24,8 +24,6 @@ import org.json.JSONObject
 lateinit var typeData: JSONObject
 
 class ActivityLoader : ComponentActivity() {
-    var gen: Int = 1
-    var dex: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +36,7 @@ class ActivityLoader : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = colorScheme.background) {
                     Box(Modifier.systemBarsPadding()) {
                         NavHost(navController, startDestination = "dexOverview") {
-                            composable("dexOverview") { DexOverview(navController, gen, dex) }
+                            composable("dexOverview") { DexOverview(navController) }
 
                             composable(
                                 route = "details/{id}",
@@ -51,10 +49,5 @@ class ActivityLoader : ComponentActivity() {
                 }
             }
         }
-    }
-
-    internal fun setDex(gen: Int, dex: Int) {
-        this.gen = gen
-        this.dex = dex
     }
 }
