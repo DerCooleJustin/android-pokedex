@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,12 +12,19 @@ android {
         version = release(36)
     }
 
+    val secretsPropsFile = rootProject.file("secrets.properties")
+    val secretsProps = Properties().apply {
+        if (secretsPropsFile.exists()) {
+            load(secretsPropsFile.inputStream())
+        }
+    }
+
     signingConfigs {
         create("release") {
-            storeFile = File("REMOVED")
-            storePassword="REMOVED"
-            keyAlias="REMOVED"
-            keyPassword="REMOVED"
+            storeFile = File(secretsProps["RELEASE_KEYSTORE_FILE"] as String)
+            storePassword=secretsProps["RELEASE_KEYSTORE_PASSWORD"] as String
+            keyAlias=secretsProps["RELEASE_KEY_ALIAS"] as String
+            keyPassword=secretsProps["RELEASE_KEY_PASSWORD"] as String
         }
     }
 
